@@ -15,9 +15,9 @@
       "state": "preparing",
       "target_digest": "b1ad045230d0e623600132fda478f591fac545cdca388511a96cd209b9097dc7",
       "source": {
-        "revision": "4effa2c018f52e2c745b051f2e167712f6c3ab27",
+        "revision": "01c72cf0cd5a13782c5a693b238ab51488a0ce16",
         "path": "README.md",
-        "sha256": "2d6c7c01890ce0be7f44bedcf397551bdcedc59e96424db86d722b1c56e2a2c9",
+        "sha256": "7b467c5b9f1f6f777cc3334385163fa951ee9108f045870b297a13940968fb73",
         "authors": [
           "Tianxing Yu"
         ],
