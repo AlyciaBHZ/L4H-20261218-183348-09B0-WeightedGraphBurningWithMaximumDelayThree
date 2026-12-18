@@ -9,5 +9,33 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261218-183348-09B0-WeightedGraphBurningWithMaximumDelayThree",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "b1ad045230d0e623600132fda478f591fac545cdca388511a96cd209b9097dc7",
+      "source": {
+        "revision": "4effa2c018f52e2c745b051f2e167712f6c3ab27",
+        "path": "README.md",
+        "sha256": "2d6c7c01890ce0be7f44bedcf397551bdcedc59e96424db86d722b1c56e2a2c9",
+        "authors": [
+          "Tianxing Yu"
+        ],
+        "locator": "Section 5, Question 5.2, page 10, fixed maximum delay 3",
+        "prior_credit": "Abdoli Masinan, Ataiy, Mehrabiun and Rahmani introduced the burning model and proposed the exact bound in Conjecture 3.3. Tianxing Yu asked whether it holds at maximum delay 3 for all graph orders in Question 5.2 and left this case open in v1."
+      },
+      "reading": {
+        "en": {
+          "statement": "Let \\(G\\) be a nonempty finite simple connected graph with a positive integer transmission delay \\(w(v)\\) at each vertex. Write \\(n=|V(G)|\\) and \\(w_{\\max}=\\max_{v\\in V(G)}w(v)\\). Let \\(b_w(G)\\) be the earliest round by which a legal source calendar can activate every vertex.\n\nDoes every such graph with \\(w_{\\max}=3\\) satisfy\n\\[\nb_w(G)\\le \\left\\lceil\\sqrt{n w_{\\max}}\\right\\rceil\n\\]\nfor every graph order \\(n\\ge 1\\)?",
+          "title": "Vertex-weighted graph burning with maximum delay three",
+          "value": "The target retains every graph order and all positive vertex delays with the specified maximum. A proof establishes that a legal schedule meets the deadline for each instance. The negation says that some instance admits no such schedule."
+        },
+        "zh": {
+          "statement": "设 \\(G\\) 是非空有限简单连通图，每个顶点 \\(v\\) 都有正整数传播延迟 \\(w(v)\\)。记 \\(n=|V(G)|\\) 和 \\(w_{\\max}=\\max_{v\\in V(G)}w(v)\\)。记 \\(b_w(G)\\) 为合法点火日历能使所有顶点都已激活的最早轮次。\n\n对每个图阶 \\(n\\ge 1\\)，满足 \\(w_{\\max}=3\\) 的此类加权图是否都满足\n\\[\nb_w(G)\\le \\left\\lceil\\sqrt{n w_{\\max}}\\right\\rceil\n\\]\n？",
+          "title": "最大延迟为三的顶点加权图燃烧上界",
+          "value": "形式化保留所有图阶，以及最大值为指定数的全部正整数顶点延迟配置。正命题断言每个实例都存在按时完成的合法点火日历。否命题断言存在一个无法按时完成的实例。"
+        }
+      }
+    }
+  }
 }
