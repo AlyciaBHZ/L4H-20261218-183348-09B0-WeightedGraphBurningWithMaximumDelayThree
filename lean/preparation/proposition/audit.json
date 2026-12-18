@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "A singleton graph is connected. The empty vertex type fails connectedness and would have supremum zero.",
+      "clause": "graph",
+      "conclusion": "Any graph satisfying these hypotheses must have a legal calendar meeting the stated ceiling.",
+      "definitions": "Fintype supplies the finite vertex set, SimpleGraph gives symmetric irreflexive adjacency, and Connected entails nonemptiness.",
+      "dependencies": "This clause uses Mathlib's Fintype, SimpleGraph and graph connectedness. Relabeling transports adjacency, delays and all calendar choices.",
+      "hypotheses": "Connectedness is imposed on the simple graph, and the target separately imposes positivity and an attained maximum of three.",
+      "nonvacuity": "A path on any prescribed positive number of vertices is an admissible graph with constant delay three.",
+      "quantifiers": "Every finite vertex type and every simple graph on it are quantified before the connectedness premise.",
+      "scope_and_credit": "The graph class comes from Yu v1 Section 2, and the all-orders quantifier comes from the first part of Question 5.2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero is excluded. Delays one and two can occur alongside a vertex with delay three.",
+      "clause": "positive-delays",
+      "conclusion": "Each permitted choice of positive delays has its own asserted legal completion calendar.",
+      "definitions": "Natural numbers coupled with strict positivity express positive integer transmission delays at each vertex.",
+      "dependencies": "The transmit constructor reads the value at the sending vertex, so the chosen function directly governs every graph edge traversal.",
+      "hypotheses": "The function can vary from vertex to vertex and its maximum is constrained by the subsequent equality.",
+      "nonvacuity": "The three-vertex path with ordered vertex delays one, three, and two satisfies the positivity and maximum conditions.",
+      "quantifiers": "The target universally quantifies the function and checks a strict positivity premise for every vertex.",
+      "scope_and_credit": "Yu's introduction credits Abdoli Masinan, Ataiy, Mehrabiun and Rahmani for the positive vertex-delay model.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "On one vertex the supremum equals its delay, while on the empty type it would be zero.",
+      "clause": "maximum",
+      "conclusion": "The same maximum supplies the hypothesis fixing it to three and the second factor under the square root.",
+      "definitions": "Finset.univ.sup applies the natural-number supremum to the finite set of every vertex and its assigned delay.",
+      "dependencies": "Finset.univ requires the finite vertex instance, and the codomain is the natural numbers ordered by their usual order.",
+      "hypotheses": "Connectedness supplies a vertex, so the resulting value is attained as an ordinary maximum.",
+      "nonvacuity": "A nonempty vertex set carrying the constant function three has maximum three regardless of its cardinality.",
+      "quantifiers": "The supremum ranges over all vertices of the chosen finite type for each separately quantified delay function.",
+      "scope_and_credit": "The maximum is the parameter used in Yu's Conjecture 1.1 and the original Conjecture 3.3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The single vertex must have weight three. A graph with all delays two lies outside this entry's premise.",
+      "clause": "fixed-three",
+      "conclusion": "Each instance with this exact maximum is covered by the asserted legal calendar existence.",
+      "definitions": "Maximum delay exactly three requires every weight at most three and some weight equal to three.",
+      "dependencies": "The equality uses the same natural maximum later cast to the reals in the exact deadline.",
+      "hypotheses": "The equality is in addition to the graph and positivity assumptions and imposes no order threshold.",
+      "nonvacuity": "Every nonempty path with all weights three meets the equality, and mixed positive assignments can also meet it.",
+      "quantifiers": "The equality is a premise for every graph and every positive delay function at every graph order.",
+      "scope_and_credit": "Yu v1 Question 5.2 contains the fixed-three case. The fixed AF68 family has q at least two and maximum delay 2q plus one.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Round one uses index zero. A finite prefix can be extended with none at every later index.",
+      "clause": "calendar",
+      "conclusion": "An entire legal calendar exists if the asserted deadline can be met by the allowed choices.",
+      "definitions": "Each index t represents round t plus one. None means no source and some vertex means a single source.",
+      "dependencies": "Option and natural-number indexing are enough to express the calendar, with legality and completion computed from ActiveBy.",
+      "hypotheses": "Any source picked by the function is subject to the separate round-start legality condition.",
+      "nonvacuity": "Choosing a vertex in round one and using none thereafter constructs a legal calendar in any nonempty instance.",
+      "quantifiers": "A full function from natural indices to optional vertices is existentially selected for each graph and delay function.",
+      "scope_and_credit": "At most one source per round, including an empty choice, follows the original Definition 2.1 cited by Yu.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A source in the first round is eligible. A vertex activated in round two may be selected in round two if it was inactive at its start.",
+      "clause": "legality",
+      "conclusion": "Eligibility uses the preceding state, so a vertex can be selected in the very round in which it first receives fire.",
+      "definitions": "ActiveBy at index t describes the end of round t, which is the state at the start of round t plus one.",
+      "dependencies": "The equivalence between ActiveBy and cumulative physical activation establishes that Legal checks precisely the source rule.",
+      "hypotheses": "Selecting a vertex requires that state to lack its activation. A none choice triggers no eligibility condition.",
+      "nonvacuity": "On a path, a delay-one source in round one can reach its neighbor in round two, when the neighbor is still eligible at the start.",
+      "quantifiers": "For every index and every vertex, an actual source choice triggers the inactivity check.",
+      "scope_and_credit": "This is the concurrent source rule in Definition 2.1 as explicitly restated in Yu's introduction.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A source chosen at index zero first activates in round one, and the constructor yields no activation by round zero.",
+      "clause": "source-activation",
+      "conclusion": "Selecting an eligible vertex activates it immediately and supplies its cumulative activation at later cutoffs.",
+      "definitions": "The source chosen at index t yields activation by each round r with t plus one at most r.",
+      "dependencies": "The source rule depends only on the calendar and the natural-number inequality for the cutoff.",
+      "hypotheses": "The source equality and cutoff inequality are the constructor premises, with calendar legality imposed on the final witness.",
+      "nonvacuity": "Igniting the singleton at index zero proves activation by the first round and at every later cutoff.",
+      "quantifiers": "The constructor accepts any selected vertex, calendar index and cutoff at or beyond its selection round.",
+      "scope_and_credit": "This immediate source activation is part of the model of Abdoli Masinan and coauthors used in Yu v1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A delay of one advances activation by at least one round. An arrival exactly at the cutoff satisfies the inclusive inequality.",
+      "clause": "transmission",
+      "conclusion": "The conclusion is cumulative activation of the neighbor. The physical first reception gives the converse derivation by using the actual sender activation round.",
+      "definitions": "Fire from u charges w u. If u actually first activates at a at most t, its neighbor has already received fire by t plus w u.",
+      "dependencies": "Adjacency supplies the channel, positive sender delay permits chronological induction, and cumulative activation validates conclusions at later cutoffs.",
+      "hypotheses": "The sender is active by the premise round, the edge is present and the deadline is at least the premise round plus the sender delay.",
+      "nonvacuity": "With three consecutive vertices of weights one, three and two, ignition at the first gives arrivals at the second in round two and the third in round five.",
+      "quantifiers": "The constructor ranges over every adjacent sender and receiver and every allowed premise round and cutoff.",
+      "scope_and_credit": "The rule matches the sender-delay convention and persistent activation of the original weighted process cited by Yu.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Round zero cannot complete a nonempty graph. A singleton ignited in round one completes by round one and every later cutoff.",
+      "clause": "completion",
+      "conclusion": "All vertices may finish at or before the deadline, with the completion predicate true throughout all subsequent rounds.",
+      "definitions": "Completion means every vertex is cumulatively active through the specified final round.",
+      "dependencies": "Completion uses the local ActiveBy relation, whose chronological equivalence supplies the physical round interpretation.",
+      "hypotheses": "The proposition combines this inclusive completion predicate with legality of the same calendar.",
+      "nonvacuity": "Selecting a remaining inactive vertex, whenever one exists, finishes any finite instance in at most its number of vertices.",
+      "quantifiers": "Completes universally quantifies every vertex under the same calendar, graph, weights and cutoff.",
+      "scope_and_credit": "Yu's introduction defines the burning number as the minimum completion round over legal schedules.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Order three gives ceiling three, and order four gives ceiling four. The singleton has deadline two and completes in round one.",
+      "clause": "deadline",
+      "conclusion": "Existence of a legal completion calendar by the exact ceiling is equivalent to the bound on the least legal completion round.",
+      "definitions": "Fintype.card is the order, both factors are real before multiplication, and Nat.ceil takes the ceiling of the nonnegative real square root.",
+      "dependencies": "The deadline uses Mathlib real square root and natural ceiling with the same maximum-delay definition used by the premise.",
+      "hypotheses": "Every positive graph order is included and the full target requires connectedness and maximum delay equal to three.",
+      "nonvacuity": "Eventual legal completion guarantees a well-defined minimum, and extending a finite successful calendar with none preserves legality and completion.",
+      "quantifiers": "For every graph and positive delay function in scope there exists a calendar satisfying both predicates.",
+      "scope_and_credit": "This is the exact ceiling of Abdoli Masinan and coauthors as stated in Yu's Conjecture 1.1 and specialized in Question 5.2.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "ab72ed746b9a1109822e6161b7c8ccf65daf740822e902f5a6b8098db0de6786",
+  "repository": "lean4human/L4H-20261218-183348-09B0-WeightedGraphBurningWithMaximumDelayThree",
+  "reviewer_operation": "site-review-ab_94e1mLl_zxIN-iRINRqLVBiQURip8s_NiGKEEs9Y",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Yu v1 HTML S5.Thmtheorem2 explicitly pairs fixed small maxima with all orders and refers to Conjecture 1.1 for the exact ceiling. S5.p3 confirms that Yu's constructions leave the fixed small cases open. The introduction supplies positive sender delays, concurrent source selection and the minimum legal completion round. Section 2 supplies finite simple connected graphs. The frozen bilingual statement and assumptions retain each of these requirements for exactly three. AF68 has uniform delay 2q+1 with q at least two and witnesses the separate cubic-root clause.",
+  "source_digest": "7b467c5b9f1f6f777cc3334385163fa951ee9108f045870b297a13940968fb73",
+  "target_id": "proposition"
+}
