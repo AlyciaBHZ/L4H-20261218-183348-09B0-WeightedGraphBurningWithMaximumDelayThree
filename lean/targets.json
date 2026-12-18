@@ -12,18 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "b1ad045230d0e623600132fda478f591fac545cdca388511a96cd209b9097dc7",
-      "source": {
-        "revision": "01c72cf0cd5a13782c5a693b238ab51488a0ce16",
-        "path": "README.md",
-        "sha256": "7b467c5b9f1f6f777cc3334385163fa951ee9108f045870b297a13940968fb73",
-        "authors": [
-          "Tianxing Yu"
-        ],
-        "locator": "Section 5, Question 5.2, page 10, fixed maximum delay 3",
-        "prior_credit": "Abdoli Masinan, Ataiy, Mehrabiun and Rahmani introduced the burning model and proposed the exact bound in Conjecture 3.3. Tianxing Yu asked whether it holds at maximum delay 3 for all graph orders in Question 5.2 and left this case open in v1."
-      },
       "reading": {
         "en": {
           "statement": "Let \\(G\\) be a nonempty finite simple connected graph with a positive integer transmission delay \\(w(v)\\) at each vertex. Write \\(n=|V(G)|\\) and \\(w_{\\max}=\\max_{v\\in V(G)}w(v)\\). Let \\(b_w(G)\\) be the earliest round by which a legal source calendar can activate every vertex.\n\nDoes every such graph with \\(w_{\\max}=3\\) satisfy\n\\[\nb_w(G)\\le \\left\\lceil\\sqrt{n w_{\\max}}\\right\\rceil\n\\]\nfor every graph order \\(n\\ge 1\\)?",
@@ -35,7 +23,43 @@
           "title": "最大延迟为三的顶点加权图燃烧上界",
           "value": "形式化保留所有图阶，以及最大值为指定数的全部正整数顶点延迟配置。正命题断言每个实例都存在按时完成的合法点火日历。否命题断言存在一个无法按时完成的实例。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "At round zero no activation is derivable. In round one the first source is eligible. A vertex may receive fire in its selection round. The one-vertex graph is included, and the square-root ceiling applies to perfect squares and nonsquares.",
+        "correspondence": {
+          "conclusion": "Every admissible graph and delay function is asserted to have a legal calendar completing by the natural ceiling of the real square root of its order times its maximum delay.",
+          "correspondence": "Induction on Lean derivations gives physical activation by the indexed round. Induction on physical first activation gives a Lean derivation using the sending vertex's first activation as the premise. Round start is therefore the previous cumulative state.",
+          "definitions": "Calendar, ActiveBy, Legal, Completes and maximumDelay encode the optional round choice, cumulative activation, eligibility at round start, universal completion, and the maximum of the assigned delays.",
+          "hypotheses": "The target ranges over nonempty finite simple connected graphs with a positive natural delay at every vertex. The function may assign different values, and its attained maximum must equal three.",
+          "reviewer": "site-review-ab_94e1mLl_zxIN-iRINRqLVBiQURip8s_NiGKEEs9Y",
+          "scope": "The registered fixed-three part covers every graph order. The AF68 family addresses the cubic-root part and has maximum delay at least five. Yu posed the fixed case and the four original authors supplied the model and bound.",
+          "source_statement": "Yu v1 Section 5 Question 5.2 asks about the exact bound from Conjecture 1.1 for small fixed maximum delays and every graph order. This entry takes maximum delay exactly three."
+        },
+        "dependencies": "The frozen target uses Mathlib natural and real arithmetic, finite types, and simple graphs with local calendar and activation definitions. The model is Definition 2.1 and the bound is Conjecture 3.3 in the original weighted paper, as cited by Yu.",
+        "domains": "Finite vertex types represent all finite vertex sets via relabeling. A connected simple graph is nonempty, its adjacency is undirected and irreflexive, and the positive delays with maximum three can independently take values one through three subject to attainment.",
+        "evidence": {
+          "audit_sha256": "ec5db7e1e2f5ba0f0b09c68a7b7f09780ecf539bbe0bec55c1919670d1224b50",
+          "owner_pull_request": 1,
+          "proposal_sha256": "ab72ed746b9a1109822e6161b7c8ccf65daf740822e902f5a6b8098db0de6786"
+        },
+        "nonvacuity": "For every positive order the path with all delays three meets the hypotheses. The path on three vertices with delays one, three, and two also meets them. A legal completion round exists since selecting a still inactive vertex each round finishes within the order.",
+        "preparer": "site-publication-01c72cf0cd5a13782c5a693b238ab51488a0ce16",
+        "reviewer": "site-review-ab_94e1mLl_zxIN-iRINRqLVBiQURip8s_NiGKEEs9Y",
+        "source_sha256": "7b467c5b9f1f6f777cc3334385163fa951ee9108f045870b297a13940968fb73",
+        "target_digest": "b1ad045230d0e623600132fda478f591fac545cdca388511a96cd209b9097dc7"
+      },
+      "source": {
+        "authors": [
+          "Tianxing Yu"
+        ],
+        "locator": "Section 5, Question 5.2, page 10, fixed maximum delay 3",
+        "path": "README.md",
+        "prior_credit": "Abdoli Masinan, Ataiy, Mehrabiun and Rahmani introduced the burning model and proposed the exact bound in Conjecture 3.3. Tianxing Yu asked whether it holds at maximum delay 3 for all graph orders in Question 5.2 and left this case open in v1.",
+        "revision": "01c72cf0cd5a13782c5a693b238ab51488a0ce16",
+        "sha256": "7b467c5b9f1f6f777cc3334385163fa951ee9108f045870b297a13940968fb73"
+      },
+      "state": "ready",
+      "target_digest": "b1ad045230d0e623600132fda478f591fac545cdca388511a96cd209b9097dc7"
     }
   }
 }
