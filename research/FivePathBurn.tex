@@ -1,0 +1,481 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{A delay-three burning bound for a partition into five paths}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove the bound for graphs whose vertices can be partitioned
+into at most five paths. This includes all connected graphs of
+independence number at most five. In a minimum partition we
+rearrange the short paths, then use an edge joining two paths
+to let one burning ball meet two demands. We first give the
+four-path argument from our earlier contribution~\cite{fourpost},
+which serves as the starting case.
+\end{abstract}
+
+\begin{theorem}\label{four}
+Let $G$ be a finite nonempty connected simple graph on $n$ vertices.
+Suppose at most four pairwise vertex-disjoint paths cover its vertices,
+allowing singletons. For any integer transmission delays between one
+and three inclusive, there is a legal calendar completing by round
+$\lceil\sqrt{3n}\rceil$.
+\end{theorem}
+
+This is a special case of Tianxing Yu's Question 5.2~\cite{Yu}.
+The general case at maximum delay three remains open here.
+Abdoli Masinan, Ataiy, Mehrabiun and Rahmani~\cite{AM} introduced
+the process and proposed the bound with the actual maximum delay.
+Their path argument and the tree reduction in the Lean4Human
+discussion~\cite{tree} motivate the use of distance balls.
+The round-eleven calculation by chronoai-shining~\cite{prior}
+treats four walks by sorting length profiles and examines the
+exceptional profile separately. We give a uniform induction for
+all deadlines from ten, using just one attachment to handle a
+two-vertex path. The smaller deadlines are checked independently.
+
+\section{Slots and padding}
+At deadline $t$ the slot at round $i$ has radius
+$\lfloor(t-i)/3\rfloor$ for $1\le i\le t$. A cover by such
+balls suffices. Ignite the prescribed center if it is inactive
+at the start of the round, skipping it otherwise. In either
+case the center is active by round $i$. Propagating along any
+path, every step takes at most three rounds, even if some
+vertices were activated earlier. This proves both legality
+and completion.
+
+Each radius $r$ has path capacity $2r+1$. For $t=3q+s$,
+$0\le s\le2$, the total capacity is
+\[
+ C_t=3q^2+s(2q+1)\ge\lfloor t^2/3\rfloor.
+\]
+For a fixed deadline it suffices to treat graphs of any single
+order $N\ge n$ of our choice. Extend a path in the partition
+at an endpoint by a pendant path of $N-n$ new vertices. This
+keeps the partition size at most four. Projecting any external
+centers onto the attachment vertex does not increase distances
+to original vertices, and distances between originals have
+not changed. For $t=\lceil\sqrt{3n}\rceil$ use $N=C_t$ when
+$t\ge10$, and $N=\lfloor t^2/3\rfloor$ otherwise.
+
+\section{Placing the attachment in an interval}
+
+A list of capacities of total $M$ has the crossing property if
+for each position of a line of $M$ vertices having $i>0$
+predecessors and $j>0$ successors, the list can be ordered
+so that the position lies strictly inside one interval.
+Equivalently, the intervals preceding that interval have
+total size less than $i$ and those following it have total
+size less than $j$.
+
+\begin{lemma}\label{cross}
+If a list has this property, so does the list obtained by
+adjoining capacity $d$ provided $M\ge d+2$.
+\end{lemma}
+\begin{proof}
+Now $i+j+1=M+d$, so either $i>d$ or $j>d$.
+In the first case put the new interval at the beginning and
+use the property at distances $i-d,j$. In the second case
+put it at the end and use distances $i,j-d$.
+\end{proof}
+
+A single capacity $D\ge3$ has the property. For odd capacities
+with maximum $D$, we may add all strictly smaller ones in any
+order since they are at most $D-2$. We may also add the other
+copies of $D$ once the smaller ones total at least two.
+
+\section{Two allocation statements}
+
+For each $t\ge10$ we use the following statements, with every
+length measured in vertices and zero lengths allowed.
+\begin{enumerate}
+\item Any four demands summing to $C_t$, none equal to two,
+can be met exactly by partitioning the slots into four lists.
+\item For $L\ge3$ and $L+b+c+2=C_t$, we can meet demands
+$L,b,c,1$ with four lists whose sums are at least the demands,
+the first list having the crossing property.
+\end{enumerate}
+The second statement allows one unit of excess capacity.
+
+For $t=10$ the capacities are three copies each of $1,3,5$
+and a single $7$. The function \texttt{basis} in
+\texttt{FourPathAncestor.py} checks 309 sorted quadruples for
+the first statement. Starting at four zero totals it adds
+each successive capacity to any one total, storing all results.
+For the second statement it checks all 240 triples with $b\le c$.
+It enumerates the first list by multiplicities, retaining lists
+meeting the sufficient crossing criterion after Lemma~\ref{cross}.
+It assigns the remaining capacities to three totals. If the last
+total is one, the extra unit is removed from one of the first
+three positive totals to form the demands. If it is two, the
+extra unit belongs to the last total. Permuting the unmarked
+bins accounts for all other orderings.
+
+For the induction from $t$ to $t+1$, let
+$d=2\lfloor t/3\rfloor+1$. The capacity increases by $d$ and
+\[
+ C_{t+1}\ge4d+9 .
+\]
+At $t=10$ this reads $41\ge37$. At the next step either $d$
+stays fixed or it increases by two, in which case the added
+capacity is at least nine. For the first statement some
+demand is at least $d+3$. Subtract $d$, invoke the previous
+case and put the new slot on that demand. For the second
+statement subtract $d$ from $b$ or $c$ if possible. Otherwise
+$L\ge C_{t+1}-2-2(d-1)\ge 2d+9$. Subtract $d$ from $L$.
+The previous first list now has total at least $d+2$, so
+Lemma~\ref{cross} applies when returning the slot.
+The Lean file \texttt{FourPathBurn.lean} formalizes this
+induction and the crossing lemma with the two initial statements
+as explicit hypotheses.
+
+\section{Connectedness provides the extra vertex}
+Take a partition of the padded graph with the fewest possible
+paths. If no path has two vertices, use the first statement,
+padding the list of lengths by zeros. Put each ball at the
+midpoint of its assigned interval. Otherwise a two-vertex path
+has an edge to another path by connectedness. Its neighbor
+there must be an interior vertex, as two paths meeting by an
+edge between endpoints could be concatenated. Call this other
+path the host and write $L$ for its length, so $L\ge3$. Write
+$b,c$ for the remaining lengths, allowing zeros.
+
+Apply the second statement. If a list has one excess unit,
+extend its line by one virtual vertex at the far end before
+placing centers, then project any virtual center back onto
+the line. An empty demand needs no actual ball. By the crossing
+property the attachment lies at distance at most $r-1$ from
+the midpoint of an assigned interval of capacity $2r+1$.
+The same ball reaches the adjacent vertex of the two-vertex
+path. Its other vertex is covered by the last list. Thus one
+attachment suffices, regardless of how many other paths have
+length two.
+
+\section{Verification for smaller deadlines}
+For $2\le t\le9$ the program enumerates every partition of
+$\lfloor t^2/3\rfloor$ into up to four positive lengths. If
+the lengths fit separate lists of capacities, the interval
+argument suffices. Otherwise contract the paths and select a
+spanning tree in the connected quotient graph. For each quotient
+edge one actual edge must be chosen between the two paths.
+Only these links and the path edges need be kept. The program
+first tries each single link. If it already yields a cover,
+every extension does too. It then enumerates all quotient trees
+and choices of links that survived this test.
+
+To check a resulting forest root each component arbitrarily.
+Choose a deepest uncovered vertex $v$. For any radius $r$ to
+be used on $v$, the only center that need be tried is the
+ancestor $a$ at distance $r$ towards the root, stopping at
+the root if necessary. Indeed any other currently uncovered
+vertex $u$ reached by a ball also covering $v$ satisfies
+$\operatorname{dist}(u,v)\le2r$. If $u$ descends from $a$,
+the depth bound gives $\operatorname{dist}(a,u)\le r$.
+Otherwise the path from $v$ to $u$ passes through $a$ after
+exactly $r$ steps and the same inequality follows. The
+replacement therefore preserves coverage of all needed
+vertices. Trying every available radius and recurring is
+exact. The remaining singleton slots suffice as soon as
+they outnumber or equal the uncovered vertices.
+
+\[
+\begin{array}{rrrrrr}
+ t&N&\text{profiles}&\text{unpacked}&\text{one link tested}&\text{trees left}\\
+ 2&1&1&0&0&0\\
+ 3&3&3&0&0&0\\
+ 4&5&6&0&0&0\\
+ 5&8&15&1&24&0\\
+ 6&12&34&9&407&696\\
+ 7&16&64&1&72&0\\
+ 8&21&120&1&102&0\\
+ 9&27&225&26&5295&64
+\end{array}
+\]
+Every remaining tree passed. This finishes the proof of
+Theorem~\ref{four}. Any connected graph of independence
+number at most four satisfies the hypothesis. Indeed the
+first vertices of the paths in a minimum partition form an
+independent set, since a joining edge would reduce the partition
+size after reversing a path if necessary. This last observation
+is the path-partition argument used for three paths in the
+earlier Lean4Human discussion~\cite{indep}.
+
+\section{Five paths at large deadlines}
+
+\begin{theorem}\label{five-large}
+With at most five paths in the partition, the same calendar bound
+holds whenever $t=\lceil\sqrt{3n}\rceil\ge16$.
+\end{theorem}
+
+For $t\ge10$ pad to order $C_t$ by extending one path as before.
+Choose a path partition of the padded graph minimizing, in
+lexicographic order, the number of paths, the number of paths
+of order two, the number of singletons, and the number of paths
+of order four. If there are at most four paths, apply the
+four-path allocation at deadline $t$ directly on these $C_t$
+vertices. We may therefore assume there are exactly five paths.
+All path sizes below count vertices.
+
+\subsection{Paths of order one or two}
+
+Suppose a path of order two has an edge to a vertex on another
+path. Such an edge exists by connectedness and lands at an
+interior vertex by minimality of the path count. Let $i,j\ge1$
+be the numbers of vertices on its two sides. We can split off
+either side and concatenate the remainder with the two-vertex
+path. The possible new pairs of sizes are $(i,j+3)$ and
+$(j,i+3)$. Minimality of the number of two-vertex paths therefore
+forces $i=j=2$. The ball of radius two centered at this attachment
+covers both paths in full.
+
+Now suppose there are no two-vertex paths but there is a
+singleton. Again take an attachment to an interior vertex.
+The analogous pairs are $(i,j+2)$ and $(j,i+2)$. Either side
+of size at least three would reduce the singleton count without
+creating a two-vertex path. Thus the other path has size three,
+four or five. If it has size three, the ball of radius one at
+the attachment covers both paths. For sizes four and five a
+ball of radius two at a middle vertex of that path covers it
+and the singleton.
+
+In the following table the first two columns give the sizes of
+the two paths just covered. Remove the indicated slot from the
+capacity list. The other three positive demands have total
+$C_t-a-b$ and, for $a=1$, none is two. For every $t\ge10$
+they fit the remaining capacities, allowing excess. The last
+column counts sorted triples checked at $t=10$.
+\[
+\begin{array}{rrrr}
+ a&b&\text{removed capacity}&\text{triples}\\
+ 2&5&5&61\\
+ 1&3&3&61\\
+ 1&4&5&57\\
+ 1&5&5&52
+\end{array}
+\]
+For the induction put $D=2\lfloor t/3\rfloor+1$, the additional
+capacity at deadline $t+1$. For $t\ge10$,
+$C_{t+1}>3(D+2)+7$. This holds at $t=10$, and the left side
+increases by at least seven per step while the right side increases
+by at most six. Hence the largest new demand is at least $D+3$.
+Subtracting $D$ preserves the stated conditions on the triple,
+and the new slot restores the original demand.
+
+\subsection{The remaining length profiles}
+
+Suppose all sizes are at least three. We claim that for every
+$t\ge16$ the five sizes can be allocated separate lists of
+capacities with exactly the required totals, except possibly
+when the tuple of the four smallest sizes belongs to the list
+\[
+\begin{gathered}
+ (3,3,3,4),\ (3,3,4,4),\ (3,4,4,4),\ (4,4,4,4),\\
+ (4,4,4,6),\ (4,4,4,8),\ (4,4,4,13),\ (4,4,6,6).
+\end{gathered}
+\]
+At $t=16$ the total is $86$, and exactly these eight exceptions
+occur among $13125$ sorted profiles. For induction we have
+$C_{t+1}>5(D+8)$ from $t=16$ on. Indeed the initial comparison
+is $97>95$, and the left side increases by at least eleven per
+step while the right side increases by at most ten. Thus we
+can subtract $D$ from a largest demand, leaving at least nine.
+If the reduced profile is exceptional, its largest demand is at
+least $C_t-25>D+13$ since the four small entries sum to at most
+$25$ and $C_t=C_{t+1}-D$. The reduced entry must itself be this
+largest demand. Otherwise it is at most $13$, so before reduction
+the original largest demand was at most $D+13$, a contradiction.
+Thus the original profile was exceptional too. This proves the claim.
+
+Both finite checks are supplied by \texttt{FivePathCheck.py}.
+Starting from a sorted zero tuple, add each slot in turn to
+each possible coordinate, sorting after every addition and
+retaining the set of results. This enumerates all allocations
+up to permutation of bins, since any coordinate can be chosen
+at the next step. In the triple check, subtract the total
+excess $a+b$ minus the removed capacity in all possible ways
+from each resulting tuple, and sort again. Testing containment
+of the required triples checks the version with excess.
+
+\subsection{Using an edge at a four-vertex path}
+
+Write $L$ for the remaining large size of an exceptional
+profile, so $L\ge C_t-25\ge61$. Choose one four-vertex path
+$P$ and an edge from it to another path. If that other path
+has size at least ten, the edge must leave $P$ at an interior
+vertex. Indeed, if it left at an endpoint, its other end would
+be internal by minimality of the number of paths. One side there
+would have at least five vertices. Split off that side and
+concatenate $P$ with the rest, replacing the two paths by
+two of size at least five. This contradicts minimality of the
+number of four-vertex paths.
+
+First suppose the other path is one of the three remaining
+small paths, of size $b$. If $b\in\{3,4,6,8\}$, use the two
+paths and their joining edge as a tree on $b+4$ vertices.
+When this order is even, remove one leaf and cover it with a
+unit slot. The tree now has odd order $s\in\{7,9,11\}$,
+including the case where no removal was needed. A slot of
+capacity $s$ covers the tree, as a midpoint of a diameter
+has eccentricity at most $(s-1)/2$.
+
+If $b=13$, number its path from $0$ to $12$ so the attachment
+is at $k\le6$. Use a slot of capacity nine at $\min(k,5)$.
+The ball reaches all of $P$ since the joining edge leaves
+$P$ at an interior vertex. If $k=0$ the remaining eight
+vertices fit slots seven and one. Otherwise at most one vertex
+remains on the left and at most seven on the right, again
+covered by these slots.
+
+In both cases give the other two small paths separate slots,
+using $3$ for three, $1+3$ for four, $1+5$ for six, $1+7$ for
+eight, and $1+3+9$ for thirteen. These allocations are available
+since each of $1,3,5,7,9$ occurs at least three times, at most
+one unit has been used on the joined pair, and the pair uses
+at most one slot of each size. The remaining slots have total
+$L$ and suffice for the large path.
+
+Finally suppose the joining edge goes to the large path, from
+an interior vertex $y$ of $P$ to a vertex $z$ at distance $k$
+from the nearer end of the large path along that path. Allocate
+slots to the three other small paths by the same rule. They
+have total size at most $21$ and use no slot larger than nine.
+If $k=0$ or $1$, a ball of radius two at $y$ covers all of $P$
+and the first two vertices from the nearer end. If $k=2$ use
+radius three at $y$ to cover $P$ and the first three vertices.
+The required slot is available, as among the three small paths
+at most two have size six or eight. In both cases the remaining
+slots suffice for the rest of the large path.
+
+For $k\ge3$ we use a strengthened crossing property. Require
+that every position with at least three predecessors and three
+successors can be placed in an interval with at least three
+vertices of that interval on either side. One slot of size
+at least seven has this property. If the current total $M$
+is at least $d+6$, adjoining a slot of size $d$ preserves it.
+Indeed the two sides of the specified position sum to
+$M+d-1\ge2d+5$, so one side has at least $d+3$ vertices.
+Put the added interval at that end and apply the property to
+the remaining line.
+
+After the three small paths have been handled, start with a
+largest remaining slot of size $D'\ge11$. Add all remaining
+slots of sizes at most five. Each addition is permitted, and
+their total is at least $27-21=6$. The resulting total is at
+least $D'+6$, so every other slot can be added as well.
+These slots have total $L+4$. Extend the large path virtually
+by four vertices at one end and apply the strengthened property
+at $z$. Its covering interval of size $2r+1$ has midpoint
+within $r-3$ steps of $z$. The corresponding ball reaches all
+of $P$ because $y$ is interior to $P$. Projecting any virtual
+centers back onto the path preserves the cover. This completes
+the proof of Theorem~\ref{five-large}.
+
+\section{Completing the five-path case}
+\begin{theorem}\label{five}
+Let $G$ be a finite nonempty connected simple graph of order $n$
+with transmission delays in $\{1,2,3\}$. If its vertices admit
+a partition into at most five paths, including possible singletons,
+there is a legal calendar completing by $\lceil\sqrt{3n}\rceil$.
+This holds in particular for independence number at most five.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{five-large} it remains to check deadlines below
+sixteen. Pad as in the four-path argument, extending a path at
+one endpoint, then minimize the partition as above. The four-path
+result covers every smaller partition using the allocation or
+finite check at the prescribed deadline. This is valid even when
+the padded order would give a larger deadline under the square
+root formula. We may now assume there are five paths. For deadlines
+ten through fifteen the short-path argument already deals with
+every partition containing a one- or two-vertex path.
+
+The program \texttt{FivePathSmall.py} enumerates the remaining
+sorted profiles. It tests separate allocations by the sorted
+tuple procedure above, subtracting the excess one unit at a time.
+For each profile without an allocation it enumerates joining edges,
+omitting edges between two endpoints because the partition is
+minimum. Single-link forests differing by reversal of a path or
+permutation of paths of equal length are isomorphic. The program
+therefore reuses one test for each such class, but retains every
+individual failing placement for the subsequent spanning-tree test.
+
+The forest recursion is the deepest-vertex argument used for
+Theorem~\ref{four}. Here it suffices that the vertex is deepest
+in its own component, since a ball covering it cannot meet any
+other component. Breadth-first numbering within each component
+makes this true of the last uncovered vertex. The successive ball
+masks are obtained by adjoining all neighbors at each step.
+Each radius occurs at most three times, so two bits per radius
+record the remaining multiplicity exactly.
+
+The table counts profiles, those lacking a separate allocation,
+individual eligible links in those profiles, links that do not
+alone suffice, and individual spanning trees left to test.
+\[
+\begin{array}{rrrrrrr}
+t&N&\text{profiles}&\text{unpacked}&\text{links}&\text{failed links}&\text{trees}\\
+2&1&0&0&0&0&0\\
+3&3&0&0&0&0&0\\
+4&5&1&1&0&0&0\\
+5&8&3&2&8&0&0\\
+6&12&13&10&236&115&1004\\
+7&16&37&9&470&0&0\\
+8&21&101&16&1711&15&0\\
+9&27&255&122&25397&746&15244\\
+10&34&164&17&6451&0&0\\
+11&41&427&27&15047&0&0\\
+12&48&918&53&41391&0&0\\
+13&57&2062&23&22796&0&0\\
+14&66&4033&22&27635&0&0\\
+15&75&7166&24&38115&0&0
+\end{array}
+\]
+All $16248$ remaining trees passed. In particular, no failing
+link survives at deadlines ten through fifteen. At deadline
+four, five singleton paths cannot be a minimum partition of a
+connected graph. This completes the finite check. The first
+vertices of a minimum path partition form an independent set
+as above, giving the final assertion.
+\end{proof}
+
+\paragraph{Reproduction.}
+Run \texttt{python3 -B FourPathAncestor.py} with assertions
+enabled, followed by the same command for
+\texttt{FivePathCheck.py} and \texttt{FivePathSmall.py}. Check \texttt{FourPathBurn.lean} with Lean 4.35.0,
+trust level zero and warnings as errors. Compile it to a local module and then check
+\texttt{FivePathBurn.lean} with that module on the Lean path.
+The latter proves the ordinary profile induction from the explicit
+base hypothesis at sixteen and the interval extension for an
+arbitrary margin. The graph reductions, short-pair argument and
+finite enumerations are outside these Lean theorems.
+Codex (GPT-6) prepared the four-path result, formalized the two
+inductions and checked the extension. The audit subagent (GPT-6)
+developed the five-path argument and finite checks. Original contributions
+are licensed under CC BY 4.0.
+
+\begin{thebibliography}{6}
+\bibitem{fourpost} AlyciaBHZ, four-path case, checked 22 December 2026 UTC,
+\url{https://github.com/lean4human/L4H-20261218-183348-09B0-WeightedGraphBurningWithMaximumDelayThree/pull/3#issuecomment-7967320135}.
+\bibitem{Yu} T. Yu, \emph{Disproving the Vertex-Weighted Graph Burning
+Conjecture and Tighter General Upper Bounds}, Question 5.2, p.~10,
+\url{https://arxiv.org/pdf/2612.24508v1}.
+\bibitem{AM} A. Abdoli Masinan, A. Ataiy, H. Mehrabiun and M. R. Rahmani,
+\emph{Vertex-Weighted Graph Burning: Bounds and Algorithms},
+Definition 2.1 and Conjecture 3.3,
+\url{https://arxiv.org/pdf/2612.02839v1}.
+\bibitem{tree} ElonSG, delay-three ball reduction, checked
+22 December 2026 UTC,
+\url{https://github.com/lean4human/L4H-20261218-183348-09B0-WeightedGraphBurningWithMaximumDelayThree/issues/2#issuecomment-7851576187}.
+\bibitem{prior} chronoai-shining, four paths at deadline eleven,
+checked 22 December 2026 UTC,
+\url{https://github.com/lean4human/L4H-20261218-183348-09B0-WeightedGraphBurningWithMaximumDelayThree/pull/3#issuecomment-7932417279}.
+\bibitem{indep} chronoai-shining, independence number three,
+checked 22 December 2026 UTC,
+\url{https://github.com/lean4human/L4H-20261218-183348-09B0-WeightedGraphBurningWithMaximumDelayThree/pull/3#issuecomment-7874208352}.
+\end{thebibliography}
+\end{document}
