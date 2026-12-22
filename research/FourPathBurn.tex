@@ -1,0 +1,225 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{A delay-three burning bound for a partition into four paths}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{theorem}\label{four}
+Let $G$ be a finite nonempty connected simple graph on $n$ vertices.
+Suppose at most four pairwise vertex-disjoint paths cover its vertices,
+allowing singletons. For any integer transmission delays between one
+and three inclusive, there is a legal calendar completing by round
+$\lceil\sqrt{3n}\rceil$.
+\end{theorem}
+
+This is a special case of Tianxing Yu's Question 5.2~\cite{Yu}.
+The general case at maximum delay three remains open here.
+Abdoli Masinan, Ataiy, Mehrabiun and Rahmani~\cite{AM} introduced
+the process and proposed the bound with the actual maximum delay.
+Their path argument and the tree reduction in the Lean4Human
+discussion~\cite{tree} motivate the use of distance balls.
+The round-eleven calculation by chronoai-shining~\cite{prior}
+treats four walks by sorting length profiles and examines the
+exceptional profile separately. We give a uniform induction for
+all deadlines from ten, using just one attachment to handle a
+two-vertex path. The smaller deadlines are checked independently.
+
+\section{Slots and padding}
+At deadline $t$ the slot at round $i$ has radius
+$\lfloor(t-i)/3\rfloor$ for $1\le i\le t$. A cover by such
+balls suffices. Ignite the prescribed center if it is inactive
+at the start of the round, skipping it otherwise. In either
+case the center is active by round $i$. Propagating along any
+path, every step takes at most three rounds, even if some
+vertices were activated earlier. This proves both legality
+and completion.
+
+Each radius $r$ has path capacity $2r+1$. For $t=3q+s$,
+$0\le s\le2$, the total capacity is
+\[
+ C_t=3q^2+s(2q+1)\ge\lfloor t^2/3\rfloor.
+\]
+For a fixed deadline it suffices to treat graphs of any single
+order $N\ge n$ of our choice. Extend a path in the partition
+at an endpoint by a pendant path of $N-n$ new vertices. This
+keeps the partition size at most four. Projecting any external
+centers onto the attachment vertex does not increase distances
+to original vertices, and distances between originals have
+not changed. For $t=\lceil\sqrt{3n}\rceil$ use $N=C_t$ when
+$t\ge10$, and $N=\lfloor t^2/3\rfloor$ otherwise.
+
+\section{Placing the attachment in an interval}
+
+A list of capacities of total $M$ has the crossing property if
+for each position of a line of $M$ vertices having $i>0$
+predecessors and $j>0$ successors, the list can be ordered
+so that the position lies strictly inside one interval.
+Equivalently, the intervals preceding that interval have
+total size less than $i$ and those following it have total
+size less than $j$.
+
+\begin{lemma}\label{cross}
+If a list has this property, so does the list obtained by
+adjoining capacity $d$ provided $M\ge d+2$.
+\end{lemma}
+\begin{proof}
+Now $i+j+1=M+d$, so either $i>d$ or $j>d$.
+In the first case put the new interval at the beginning and
+use the property at distances $i-d,j$. In the second case
+put it at the end and use distances $i,j-d$.
+\end{proof}
+
+A single capacity $D\ge3$ has the property. For odd capacities
+with maximum $D$, we may add all strictly smaller ones in any
+order since they are at most $D-2$. We may also add the other
+copies of $D$ once the smaller ones total at least two.
+
+\section{Two allocation statements}
+
+For each $t\ge10$ we use the following statements, with every
+length measured in vertices and zero lengths allowed.
+\begin{enumerate}
+\item Any four demands summing to $C_t$, none equal to two,
+can be met exactly by partitioning the slots into four lists.
+\item For $L\ge3$ and $L+b+c+2=C_t$, we can meet demands
+$L,b,c,1$ with four lists whose sums are at least the demands,
+the first list having the crossing property.
+\end{enumerate}
+The second statement allows one unit of excess capacity.
+
+For $t=10$ the capacities are three copies each of $1,3,5$
+and a single $7$. The function \texttt{basis} in
+\texttt{FourPathAncestor.py} checks 309 sorted quadruples for
+the first statement. Starting at four zero totals it adds
+each successive capacity to any one total, storing all results.
+For the second statement it checks all 240 triples with $b\le c$.
+It enumerates the first list by multiplicities, retaining lists
+meeting the sufficient crossing criterion after Lemma~\ref{cross}.
+It assigns the remaining capacities to three totals. If the last
+total is one, the extra unit is removed from one of the first
+three positive totals to form the demands. If it is two, the
+extra unit belongs to the last total. Permuting the unmarked
+bins accounts for all other orderings.
+
+For the induction from $t$ to $t+1$, let
+$d=2\lfloor t/3\rfloor+1$. The capacity increases by $d$ and
+\[
+ C_{t+1}\ge4d+9 .
+\]
+At $t=10$ this reads $41\ge37$. At the next step either $d$
+stays fixed or it increases by two, in which case the added
+capacity is at least nine. For the first statement some
+demand is at least $d+3$. Subtract $d$, invoke the previous
+case and put the new slot on that demand. For the second
+statement subtract $d$ from $b$ or $c$ if possible. Otherwise
+$L\ge C_{t+1}-2-2(d-1)\ge 2d+9$. Subtract $d$ from $L$.
+The previous first list now has total at least $d+2$, so
+Lemma~\ref{cross} applies when returning the slot.
+The Lean file \texttt{FourPathBurn.lean} formalizes this
+induction and the crossing lemma with the two initial statements
+as explicit hypotheses.
+
+\section{Connectedness provides the extra vertex}
+Take a partition of the padded graph with the fewest possible
+paths. If no path has two vertices, use the first statement,
+padding the list of lengths by zeros. Put each ball at the
+midpoint of its assigned interval. Otherwise a two-vertex path
+has an edge to another path by connectedness. Its neighbor
+there must be an interior vertex, as two paths meeting by an
+edge between endpoints could be concatenated. Call this other
+path the host and write $L$ for its length, so $L\ge3$. Write
+$b,c$ for the remaining lengths, allowing zeros.
+
+Apply the second statement. If a list has one excess unit,
+extend its line by one virtual vertex at the far end before
+placing centers, then project any virtual center back onto
+the line. An empty demand needs no actual ball. By the crossing
+property the attachment lies at distance at most $r-1$ from
+the midpoint of an assigned interval of capacity $2r+1$.
+The same ball reaches the adjacent vertex of the two-vertex
+path. Its other vertex is covered by the last list. Thus one
+attachment suffices, regardless of how many other paths have
+length two.
+
+\section{Verification for smaller deadlines}
+For $2\le t\le9$ the program enumerates every partition of
+$\lfloor t^2/3\rfloor$ into up to four positive lengths. If
+the lengths fit separate lists of capacities, the interval
+argument suffices. Otherwise contract the paths and select a
+spanning tree in the connected quotient graph. For each quotient
+edge one actual edge must be chosen between the two paths.
+Only these links and the path edges need be kept. The program
+first tries each single link. If it already yields a cover,
+every extension does too. It then enumerates all quotient trees
+and choices of links that survived this test.
+
+To check a resulting forest root each component arbitrarily.
+Choose a deepest uncovered vertex $v$. For any radius $r$ to
+be used on $v$, the only center that need be tried is the
+ancestor $a$ at distance $r$ towards the root, stopping at
+the root if necessary. Indeed any other currently uncovered
+vertex $u$ reached by a ball also covering $v$ satisfies
+$\operatorname{dist}(u,v)\le2r$. If $u$ descends from $a$,
+the depth bound gives $\operatorname{dist}(a,u)\le r$.
+Otherwise the path from $v$ to $u$ passes through $a$ after
+exactly $r$ steps and the same inequality follows. The
+replacement therefore preserves coverage of all needed
+vertices. Trying every available radius and recurring is
+exact. The remaining singleton slots suffice as soon as
+they outnumber or equal the uncovered vertices.
+
+\[
+\begin{array}{rrrrrr}
+ t&N&\text{profiles}&\text{unpacked}&\text{one link tested}&\text{trees left}\\
+ 2&1&1&0&0&0\\
+ 3&3&3&0&0&0\\
+ 4&5&6&0&0&0\\
+ 5&8&15&1&24&0\\
+ 6&12&34&9&407&696\\
+ 7&16&64&1&72&0\\
+ 8&21&120&1&102&0\\
+ 9&27&225&26&5295&64
+\end{array}
+\]
+Every remaining tree passed. This finishes the proof of
+Theorem~\ref{four}. Any connected graph of independence
+number at most four satisfies the hypothesis. Indeed the
+first vertices of the paths in a minimum partition form an
+independent set, since a joining edge would reduce the partition
+size after reversing a path if necessary. This last observation
+is the path-partition argument used for three paths in the
+earlier Lean4Human discussion~\cite{indep}.
+
+\paragraph{Reproduction.}
+Run \texttt{python3 -B FourPathAncestor.py} with assertions
+enabled. Check \texttt{FourPathBurn.lean} with Lean 4.35.0,
+trust level zero and warnings as errors. The graph argument
+and finite enumerations are outside the Lean theorem.
+Codex (GPT-6) prepared the proof and code. The audit subagent
+(GPT-6) checked the allocation interface. Original contributions
+are licensed under CC BY 4.0.
+
+\begin{thebibliography}{5}
+\bibitem{Yu} T. Yu, \emph{Disproving the Vertex-Weighted Graph Burning
+Conjecture and Tighter General Upper Bounds}, Question 5.2, p.~10,
+\url{https://arxiv.org/pdf/2612.24508v1}.
+\bibitem{AM} A. Abdoli Masinan, A. Ataiy, H. Mehrabiun and M. R. Rahmani,
+\emph{Vertex-Weighted Graph Burning: Bounds and Algorithms},
+Definition 2.1 and Conjecture 3.3,
+\url{https://arxiv.org/pdf/2612.02839v1}.
+\bibitem{tree} ElonSG, delay-three ball reduction, checked
+22 December 2026 UTC,
+\url{https://github.com/lean4human/L4H-20261218-183348-09B0-WeightedGraphBurningWithMaximumDelayThree/issues/2#issuecomment-7851576187}.
+\bibitem{prior} chronoai-shining, four paths at deadline eleven,
+checked 22 December 2026 UTC,
+\url{https://github.com/lean4human/L4H-20261218-183348-09B0-WeightedGraphBurningWithMaximumDelayThree/pull/3#issuecomment-7932417279}.
+\bibitem{indep} chronoai-shining, independence number three,
+checked 22 December 2026 UTC,
+\url{https://github.com/lean4human/L4H-20261218-183348-09B0-WeightedGraphBurningWithMaximumDelayThree/pull/3#issuecomment-7874208352}.
+\end{thebibliography}
+\end{document}
